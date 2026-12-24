@@ -61,6 +61,8 @@ void OpenVirtualKeyboardInputContext::setFocusObject( QObject* object )
     setupTextChangedListener();
     updateEnterKeyAction();
     updateInputMethodHints();
+    if (_visible && !imEnabledFocusItem()) // nothing to type in any more
+        hideInputPanel();
 }
 
 // A page is one item with many fields: which one has the focus, whether any has, and where its cursor is, change

@@ -12,7 +12,12 @@ import QtQuick.Templates 2.12 as T
 T.Popup {
     id: popup
 
-    width: parent.height * 4
+    // In two columns over the keys, so that all of them are seen on a low screen too.
+    readonly property real row: parent.height * 0.86
+    readonly property int rows: Math.ceil(parent.languagesModel.length / 2)
+
+    width: parent.height * 9
+    y: parent.height - height
     implicitHeight: Math.max(implicitBackgroundHeight + topInset + bottomInset,
                              contentHeight + topPadding + bottomPadding)
     margins: 0
@@ -32,21 +37,24 @@ T.Popup {
         width: popup.width
         implicitHeight: 40
         radius: 3
-        color: "#eee"
+        color: "#2b2b2b"
         border.width: 1
-        border.color: "#ccc"
+        border.color: "#555"
     }
 
-    contentItem: ListView {
+    contentItem: GridView {
         width: popup.width
-        implicitHeight: contentHeight
+        implicitHeight: popup.rows * popup.row
+        cellWidth: width / 2
+        cellHeight: popup.row
+        flow: GridView.FlowLeftToRight
         model: popup.parent.languagesModel
-        interactive: Window.window ? contentHeight > Window.window.height : false
+        interactive: false
         clip: true
         delegate: T.ItemDelegate {
             id: item
-            width: parent.width
-            height: popup.parent.height * 0.86
+            width: popup.width / 2
+            height: popup.row
             leftPadding: 12
             leftInset: 1
             rightInset: 1
@@ -58,6 +66,7 @@ T.Popup {
                       ? Qt.locale( modelData ).nativeLanguageName
                       : modelData
                 font.pixelSize: popup.parent.height * 0.36
+                color: "white"
             }
 
             background: Rectangle {
@@ -65,9 +74,9 @@ T.Popup {
                 height: parent.height
                 visible: item.down || index === popup.parent.selectedLanguageIndex
                 color: item.down
-                       ? "#d6d6d6"
+                       ? "#555"
                        : index === popup.parent.selectedLanguageIndex
-                         ? "#ddd"
+                         ? "#444"
                          : "transparent"
             }
             onClicked: {
@@ -75,8 +84,6 @@ T.Popup {
                 popup.close()
             }
         }
-
-        ScrollIndicator.vertical: ScrollIndicator {}
     }
 }
 
