@@ -320,6 +320,8 @@ void OpenVirtualKeyboardInputContext::setVoiceOn( bool on )
     if (_voiceOn == on)
         return;
     _voiceOn = on;
+    if (on)
+        setNotice( QString() );
     if (!on)
         setHeard( QString() ); // what was still being heard is dropped, never half-written (K1)
     emit voiceOnChanged();
@@ -344,6 +346,23 @@ void OpenVirtualKeyboardInputContext::voiceText( const QString& text, bool final
     event.setCommitString( text );
     _wrote.start();
     QGuiApplication::sendEvent( _focusObject, &event );
+}
+
+// A sentence of the application's for the person, as why nobody hears.
+void OpenVirtualKeyboardInputContext::setNotice( const QString& notice )
+{
+    if (notice.isEmpty()) {
+        _noticeEnds.stop();
+    } else {
+        _noticeEnds.setSingleShot( true );
+        _noticeEnds.disconnect( this );
+        _noticeEnds.callOnTimeout( this, [this] { setNotice( QString() ); } );
+        _noticeEnds.start( 3000 );
+    }
+    if (_notice == notice)
+        return;
+    _notice = notice;
+    emit noticeChanged();
 }
 
 void OpenVirtualKeyboardInputContext::setHeard( const QString& heard )

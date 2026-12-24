@@ -18,6 +18,7 @@
 
 class QQuickItem;
 #include <QStringList>
+#include <QTimer>
 class KeyboardCreator;
 class Key;
 class AbstractPositioner;
@@ -30,6 +31,7 @@ class OpenVirtualKeyboardInputContext : public QPlatformInputContext
     // what is being heard and is not final yet: shown on the keyboard, never put into the field
     Q_PROPERTY(QString heard READ heard NOTIFY heardChanged)
     // What the application may say (README, "Its place"):
+    Q_PROPERTY(QString notice READ notice WRITE setNotice NOTIFY noticeChanged)  // on the space bar, for 3 s
     Q_PROPERTY(bool allowed READ allowed WRITE setAllowed NOTIFY allowedChanged)
     Q_PROPERTY(bool voiceAllowed READ voiceAllowed WRITE setVoiceAllowed NOTIFY voiceEnabledChanged)
     Q_PROPERTY(bool voiceEnabled READ voiceEnabled NOTIFY voiceEnabledChanged)
@@ -73,6 +75,8 @@ public:
     bool voiceOn() const { return _voiceOn; }
     QString heard() const { return _heard; }
     void setVoiceOn( bool on );
+    QString notice() const { return _notice; }
+    void setNotice( const QString& notice );
     Q_INVOKABLE void voiceText( const QString& text, bool final );
 
     // While it is not allowed it does not come up, and goes away.
@@ -90,6 +94,7 @@ public:
 signals:
     void voiceOnChanged();
     void heardChanged();
+    void noticeChanged();
     void voiceRequested( bool on );
     void allowedChanged();
     void voiceEnabledChanged();
@@ -157,6 +162,8 @@ private:
     bool                                     _enterKeyActionEnabled = false;
     Qt::EnterKeyType                         _enterKeyAction        = Qt::EnterKeyDefault;
     bool _voiceOn = false;
+    QString _notice;
+    QTimer _noticeEnds;
     QString _heard;               // being heard, not final: on the keyboard only
     QElapsedTimer _wrote;         // when the keyboard last wrote into the field (a final, a key)
     static constexpr int WroteEcho = 500; // ms: a field's own report of what the keyboard wrote

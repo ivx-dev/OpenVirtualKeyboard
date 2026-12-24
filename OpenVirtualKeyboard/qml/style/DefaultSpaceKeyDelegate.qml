@@ -38,7 +38,8 @@ Rectangle {
     }
 
     // While the voice key is on: what is being heard, before it is final (it is never put into the field)
-    readonly property bool hearing: InputContext.voiceOn
+    // and for a moment what the application says to the person (notice)
+    readonly property bool hearing: InputContext.voiceOn || InputContext.notice.length > 0
     Text {
         objectName: "ovk-heard"
         visible: bg.hearing
@@ -47,7 +48,8 @@ Rectangle {
         horizontalAlignment: contentWidth > width ? Text.AlignRight : Text.AlignHCenter
         clip: true
         font.pixelSize: parent.height * 0.36
-        color: InputContext.heard.length ? "white" : "dimgray"
-        text: InputContext.heard.length ? InputContext.heard : qsTr( "listening…" )
+        color: InputContext.heard.length || InputContext.notice.length ? "white" : "dimgray"
+        text: InputContext.notice.length ? InputContext.notice
+                                         : InputContext.heard.length ? InputContext.heard : qsTr( "listening…" )
     }
 }

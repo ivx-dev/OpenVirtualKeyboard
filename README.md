@@ -144,6 +144,7 @@ Said by the application on the same object, as properties:
 | `room` (`QSizeF`) | how large the keyboard is, in the lower left corner of the window; empty: as wide as the window |
 | `allowed` | false: it does not come, and goes away. A field that asked for it meanwhile gets it when it may |
 | `voiceAllowed` | false: the voice key is off and cannot be pressed |
+| `notice` (`QString`) | a sentence for the person on the space bar, for 3 s: why the voice key went off, say |
 | `secret` (read) | a password or other sensitive field (`Qt::ImhHiddenText` or `Qt::ImhSensitiveData`): then there is no voice key either |
 
 An item that is higher than what the keyboard leaves, as a web page is, is lifted for its cursor alone, and which of its fields has

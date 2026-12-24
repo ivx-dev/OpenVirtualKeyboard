@@ -101,6 +101,12 @@ int main(int argc, char** argv) {
         auto* key2 = find(w->contentItem(), "ovk-voice-key");
         if (key2) QTest::mouseClick(w, Qt::LeftButton, {}, key2->mapToScene(QPointF(key2->width() / 2, key2->height() / 2)).toPoint());
         check(!ovk->property("voiceOn").toBool(), "pressed there, it stays off");
+        // Why nobody hears, by the application: on the space bar for a moment.
+        ovk->setProperty("notice", "the microphone is off");
+        auto* bar = find(w->contentItem(), "ovk-heard");
+        check(bar && bar->isVisible() && bar->property("text").toString() == "the microphone is off", "a notice stands on the space bar");
+        QTest::qWait(3300);
+        check(bar && !bar->isVisible() && ovk->property("notice").toString().isEmpty(), "and goes after 3 s");
         app.exit(bad ? 1 : 0);
     });
     return app.exec();
