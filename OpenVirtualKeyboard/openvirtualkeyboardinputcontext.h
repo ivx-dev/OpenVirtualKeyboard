@@ -15,7 +15,7 @@
 #include "keyboardlayoutsprovider.h"
 
 class QQuickItem;
-class QStringList;
+#include <QStringList>
 class KeyboardCreator;
 class Key;
 class AbstractPositioner;

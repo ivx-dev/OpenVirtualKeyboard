@@ -1,5 +1,9 @@
 # Open Virtual Keyboard
 
+> **ivx-dev's fork.** Built with Qt 6 (6.12) by CMake; a voice key, whose words the application gives (see
+> [Voice key](#voice-key)). Upstream: [pavelhromada/OpenVirtualKeyboard](https://github.com/pavelhromada/OpenVirtualKeyboard)
+> (MIT, Qt 5). The qmake files and the examples are upstream's, for Qt 5, and not kept up here.
+
 Virtual keyboard used for Qt Quick applications. Implemented as in-process keyboard
 (loaded as plugin into your application). Even though it is not packed with many features
 (handwriting, word suggestion, etc.), you may find it right fit for your project. It gives
