@@ -59,6 +59,9 @@ int main(int argc, char** argv) {
         QMetaObject::invokeMethod(ovk, "voiceText", Q_ARG(QString, "first words."), Q_ARG(bool, true));
         QTest::qWait(700);
         check(values() == "first words.||" && ovk->property("voiceOn").toBool(), "a final is written, and its own echo leaves the key on");
+        QMetaObject::invokeMethod(ovk, "voiceText", Q_ARG(QString, "and more."), Q_ARG(bool, true));
+        QTest::qWait(700);
+        check(values() == "first words. and more.||" && ovk->property("voiceOn").toBool(), "the next sentence after one space, in a page too");
         js("document.body.style.paddingTop = '40px'; window.scrollBy(0, 10)"); // the page moves its field
         QTest::qWait(700);
         // A page that scrolls tells it as it tells another field (the same queries, its hints): the keyboard cannot
@@ -72,7 +75,7 @@ int main(int argc, char** argv) {
         check(!ovk->property("voiceOn").toBool() && asks.count() > before && !asks.last().at(0).toBool(),
               "another field of the same page: off at once, and it says so");
         QMetaObject::invokeMethod(ovk, "voiceText", Q_ARG(QString, "and then some"), Q_ARG(bool, true));
-        check(values() == "first words.||", "nothing half-written into the first, nothing into the second, what still came not written");
+        check(values() == "first words. and more.||", "nothing half-written into the first, nothing into the second, what still came not written");
         app.exit(bad ? 1 : 0);
     });
     return app.exec();

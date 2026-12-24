@@ -107,6 +107,25 @@ int main(int argc, char** argv) {
         check(bar && bar->isVisible() && bar->property("text").toString() == "the microphone is off", "a notice stands on the space bar");
         QTest::qWait(3300);
         check(bar && !bar->isVisible() && ovk->property("notice").toString().isEmpty(), "and goes after 3 s");
+
+        // Sentence after sentence: one space between them, none before a mark, none doubled (seen in the car:
+        // 'on the way home.and some cheese').
+        auto* second = find(w->contentItem(), "field2");
+        second->forceActiveFocus();
+        QGuiApplication::inputMethod()->show();
+        QTest::qWait(700);
+        ovk->setProperty("voiceOn", true);
+        const auto say = [&](const char* words) {
+            QMetaObject::invokeMethod(ovk, "voiceText", Q_ARG(QString, QString(words)), Q_ARG(bool, true)); QTest::qWait(50); };
+        say("Buy milk.");
+        check(second->property("text").toString() == "Buy milk.", "the first sentence, no space before it");
+        say("and some cheese.");
+        check(second->property("text").toString() == "Buy milk. and some cheese.", "the next sentence after one space");
+        say(", please");
+        check(second->property("text").toString() == "Buy milk. and some cheese., please", "no space before a mark");
+        QMetaObject::invokeMethod(ovk, "voiceText", Q_ARG(QString, QString(" Thanks.")), Q_ARG(bool, true));
+        QTest::qWait(50);
+        check(second->property("text").toString() == "Buy milk. and some cheese., please Thanks.", "words with their own space get no second");
         app.exit(bad ? 1 : 0);
     });
     return app.exec();

@@ -125,6 +125,7 @@ private slots:
 private:
     void show();
     void setHeard( const QString& heard );
+    QString spacedAfterField( const QString& text ) const;
     void setSecret( bool secret );
     void onKeyClicked( Key* key );
     void onAlternativeSelected();

@@ -343,7 +343,7 @@ void OpenVirtualKeyboardInputContext::voiceText( const QString& text, bool final
     if (text.isEmpty())
         return;
     QInputMethodEvent event;
-    event.setCommitString( text );
+    event.setCommitString( spacedAfterField( text ));
     _wrote.start();
     QGuiApplication::sendEvent( _focusObject, &event );
 }
@@ -363,6 +363,24 @@ void OpenVirtualKeyboardInputContext::setNotice( const QString& notice )
         return;
     _notice = notice;
     emit noticeChanged();
+}
+
+// A sentence heard goes after what stands before the cursor with one space between, as a person would type it:
+// none at the start of the field, after a space, or before a mark that closes ('.', ',', '?', ')' ...). The field
+// tells what stands before its cursor (Qt's own fields and a web page's both answer ImSurroundingText).
+QString OpenVirtualKeyboardInputContext::spacedAfterField( const QString& text ) const
+{
+    auto item = imEnabledFocusItem();
+    if (!item || text.isEmpty() || text.front().isSpace())
+        return text;
+    const QString around = item->inputMethodQuery( Qt::ImSurroundingText ).toString();
+    const int cursor = item->inputMethodQuery( Qt::ImCursorPosition ).toInt();
+    if (cursor <= 0 || cursor > around.size() || around.at( cursor - 1 ).isSpace())
+        return text;
+    static const QString closing = QStringLiteral( ".,;:!?)]}\u2026\u00bb\"'" );
+    if (closing.contains( text.front() ))
+        return text;
+    return QLatin1Char( ' ' ) + text;
 }
 
 void OpenVirtualKeyboardInputContext::setHeard( const QString& heard )

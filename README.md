@@ -153,7 +153,8 @@ dropped. After Enter in a field of one line the keyboard goes.
 
 What is being heard and is not final is shown on the space bar (`heard`), never in the field, not even as preedit: a
 web page writes a field's preedit into it when its focus moves, which would half-write a sentence. Final words are
-written into the field. Inside a web page another field is told by the page saying again what its field is (its
+written into the field, after what stands before the cursor with one space between (none at the start, after a
+space, or before a closing mark). Inside a web page another field is told by the page saying again what its field is (its
 hints): the voice key goes off then. A page that scrolls says the same, so the key goes off then too; a field of the
 application that moves (the keyboard lifting the window) keeps it on.
 
