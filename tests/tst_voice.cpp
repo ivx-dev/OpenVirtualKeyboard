@@ -20,7 +20,7 @@ static QQuickItem* find(QQuickItem* i, const QString& name) {
     return nullptr;
 }
 static int bad = 0;
-static void check(bool ok, const char* what) { std::printf("%s %s\n", ok ? "ok  " : "FAIL", what); if (!ok) bad++; }
+static void check(bool ok, const char* what) { std::printf("%s %s\n", ok ? "ok  " : "FAIL", what); std::fflush(stdout); if (!ok) bad++; }
 int main(int argc, char** argv) {
     QGuiApplication app(argc, argv);
     QQmlApplicationEngine e(QUrl::fromLocalFile(argv[1]));
@@ -39,11 +39,12 @@ int main(int argc, char** argv) {
         check(asks.count() == 1 && asks.at(0).at(0).toBool(), "and the application is asked to hear");
         QMetaObject::invokeMethod(ovk, "voiceText", Q_ARG(QString, "buy milk and"), Q_ARG(bool, false));
         check(field->property("text").toString().isEmpty(), "words being heard are not yet the field's text");
-        check(field->property("preeditText").toString() == "buy milk and", "they are shown in the field as preedit");
+        check(ovk->property("heard").toString() == "buy milk and" && field->property("preeditText").toString().isEmpty(),
+              "they are shown on the keyboard, and not put into the field (not even as preedit)");
         if (argc > 2) w->grabWindow().save(QString(argv[2]));
         QMetaObject::invokeMethod(ovk, "voiceText", Q_ARG(QString, "buy milk and bread."), Q_ARG(bool, true));
         check(field->property("text").toString() == "buy milk and bread.", "final words are committed to the field");
-        check(field->property("preeditText").toString().isEmpty(), "and nothing is left in preedit");
+        check(ovk->property("heard").toString().isEmpty() && field->property("preeditText").toString().isEmpty(), "and nothing is left being heard");
         QTest::mouseClick(w, Qt::LeftButton, {}, at.toPoint());
         check(!ovk->property("voiceOn").toBool(), "pressed again, it is off");
         check(asks.count() == 2 && !asks.at(1).at(0).toBool(), "and the application is told to stop");
@@ -65,12 +66,19 @@ int main(int argc, char** argv) {
         check(letter, "the letter q is a key");
         if (letter) QTest::mouseClick(w, Qt::LeftButton, {}, letter->mapToScene(QPointF(letter->width() / 2, letter->height() / 2)).toPoint());
         check(!ovk->property("voiceOn").toBool() && asks.count() == 4 && !asks.last().at(0).toBool(), "a letter typed turns the voice key off and says so");
-        check(field->property("preeditText").toString().isEmpty() && field->property("text").toString() == "buy milk and bread.q",
+        check(ovk->property("heard").toString().isEmpty() && field->property("text").toString() == "buy milk and bread.q",
               "what was half heard is dropped, the letter is written");
 
         // The field left: the voice key goes off.
         QTest::mouseClick(w, Qt::LeftButton, {}, at.toPoint());
         check(ovk->property("voiceOn").toBool(), "on again for the first field");
+
+        // The field moved (the keyboard lifts the window, a list scrolls): that is not another field, the key stays on.
+        field->setY(field->y() + 30);
+        QTest::qWait(700);
+        check(ovk->property("voiceOn").toBool(), "the field moved, not left: the key stays on");
+        field->setY(field->y() - 30);
+        QTest::qWait(700);
         auto* other = find(w->contentItem(), "field2");
         other->forceActiveFocus();
         QTest::qWait(100);

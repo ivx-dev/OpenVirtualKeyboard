@@ -17,7 +17,7 @@ Rectangle {
     }
 
     Icon {
-        visible: !languageName.visible
+        visible: !languageName.visible && !bg.hearing
         anchors {
             centerIn: bg
             verticalCenterOffset: bg.height * 0.2
@@ -29,10 +29,24 @@ Rectangle {
 
     Text {
         id: languageName
-        visible: contentWidth < bg.width + 20
+        visible: !hearing && contentWidth < bg.width + 20
         anchors.centerIn: parent
         font.pixelSize: parent.height * 0.4
         color: "dimgray"
         text: Qt.locale( parent.parent.selectedLayout ).nativeLanguageName
+    }
+
+    // While the voice key is on: what is being heard, before it is final (it is never put into the field)
+    readonly property bool hearing: InputContext.voiceOn
+    Text {
+        objectName: "ovk-heard"
+        visible: bg.hearing
+        anchors { fill: parent; leftMargin: bg.height * 0.3; rightMargin: bg.height * 0.3 }
+        verticalAlignment: Text.AlignVCenter
+        horizontalAlignment: contentWidth > width ? Text.AlignRight : Text.AlignHCenter
+        clip: true
+        font.pixelSize: parent.height * 0.36
+        color: InputContext.heard.length ? "white" : "dimgray"
+        text: InputContext.heard.length ? InputContext.heard : qsTr( "listening…" )
     }
 }

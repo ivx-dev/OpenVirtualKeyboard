@@ -69,6 +69,15 @@ void OpenVirtualKeyboardInputContext::setFocusObject( QObject* object )
 // while the focus object stays the same.
 void OpenVirtualKeyboardInputContext::update( Qt::InputMethodQueries queries )
 {
+    // While the key is on the keyboard writes nothing but final words, so a field that tells again what it is
+    // (its hints, whether it takes text) shortly after none of them was told so by something else: inside a page
+    // the focus went to another field (a page is one focus object, and what it answers then may still be the old
+    // field's). The key goes off (K4), says so, and what was being heard is dropped. A field that only moved (the
+    // keyboard lifts the window, a list scrolls) tells of its cursor's place alone, and the key stays on.
+    if (_voiceOn && ( queries & ( Qt::ImHints | Qt::ImEnabled ))
+        && !( _wrote.isValid() && _wrote.elapsed() < WroteEcho ))
+        setVoiceOn( false );
+
     if (queries & ( Qt::ImEnabled | Qt::ImHints )) {
         auto item = imEnabledFocusItem();
         _positioner->updateFocusItem( item );
@@ -312,31 +321,37 @@ void OpenVirtualKeyboardInputContext::setVoiceOn( bool on )
         return;
     _voiceOn = on;
     if (!on)
-        dropPreedit(); // what was still being heard is not half-written
+        setHeard( QString() ); // what was still being heard is dropped, never half-written (K1)
     emit voiceOnChanged();
     emit voiceRequested( on );
 }
 
+// Words being heard are shown on the keyboard and never put into the field: a page (Chromium) and Qt's own fields
+// write what stands in preedit when their focus moves, so a half-heard sentence would be half-written (K1, K4).
+// Final words are written. While the key is off nothing that still comes is written (K15).
 void OpenVirtualKeyboardInputContext::voiceText( const QString& text, bool final )
 {
     if (!_focusObject || !_voiceOn)
         return;
-    _preedit = !final && !text.isEmpty();
-    QInputMethodEvent event( final ? QString() : text,
-                             { { QInputMethodEvent::TextFormat, 0, final ? 0 : int( text.size() ), QVariant() } } );
-    if (final)
-        event.setCommitString( text );
+    if (!final) {
+        setHeard( text );
+        return;
+    }
+    setHeard( QString() );
+    if (text.isEmpty())
+        return;
+    QInputMethodEvent event;
+    event.setCommitString( text );
+    _wrote.start();
     QGuiApplication::sendEvent( _focusObject, &event );
 }
 
-void OpenVirtualKeyboardInputContext::dropPreedit()
+void OpenVirtualKeyboardInputContext::setHeard( const QString& heard )
 {
-    if (!_preedit)
+    if (_heard == heard)
         return;
-    _preedit = false;
-    QInputMethodEvent event;
-    if (_focusObject)
-        QGuiApplication::sendEvent( _focusObject, &event );
+    _heard = heard;
+    emit heardChanged();
 }
 
 void OpenVirtualKeyboardInputContext::handleKeyClicked( const QString& character )
@@ -346,6 +361,7 @@ void OpenVirtualKeyboardInputContext::handleKeyClicked( const QString& character
 
     QInputMethodEvent event;
     event.setCommitString( character );
+    _wrote.start();
     QGuiApplication::sendEvent( _focusObject, &event );
 }
 

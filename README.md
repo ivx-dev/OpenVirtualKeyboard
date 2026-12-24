@@ -150,6 +150,12 @@ An item that is higher than what the keyboard leaves, as a web page is, is lifte
 the focus is followed. A key pressed, the field left, the keyboard hidden: the voice key goes off, and what was still being heard is
 dropped. After Enter in a field of one line the keyboard goes.
 
+What is being heard and is not final is shown on the space bar (`heard`), never in the field, not even as preedit: a
+web page writes a field's preedit into it when its focus moves, which would half-write a sentence. Final words are
+written into the field. Inside a web page another field is told by the page saying again what its field is (its
+hints): the voice key goes off then. A page that scrolls says the same, so the key goes off then too; a field of the
+application that moves (the keyboard lifting the window) keeps it on.
+
 ## Basic usage
 
 OpenVirtualKeyboard is ment to be out-of-the-box solution which in its base does not require

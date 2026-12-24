@@ -27,6 +27,8 @@ class OpenVirtualKeyboardInputContext : public QPlatformInputContext
     Q_OBJECT
     Q_PROPERTY(bool shiftOn READ shiftOn WRITE setShiftOn NOTIFY shiftOnChanged)
     Q_PROPERTY(bool voiceOn READ voiceOn WRITE setVoiceOn NOTIFY voiceOnChanged)
+    // what is being heard and is not final yet: shown on the keyboard, never put into the field
+    Q_PROPERTY(QString heard READ heard NOTIFY heardChanged)
     // What the application may say (README, "Its place"):
     Q_PROPERTY(bool allowed READ allowed WRITE setAllowed NOTIFY allowedChanged)
     Q_PROPERTY(bool voiceAllowed READ voiceAllowed WRITE setVoiceAllowed NOTIFY voiceEnabledChanged)
@@ -69,6 +71,7 @@ public:
     // The voice key: the host hears the person and gives the words for the focused field here: while they are
     // being heard as preedit (final false), then committed (final true). It never hears by itself.
     bool voiceOn() const { return _voiceOn; }
+    QString heard() const { return _heard; }
     void setVoiceOn( bool on );
     Q_INVOKABLE void voiceText( const QString& text, bool final );
 
@@ -86,6 +89,7 @@ public:
 
 signals:
     void voiceOnChanged();
+    void heardChanged();
     void voiceRequested( bool on );
     void allowedChanged();
     void voiceEnabledChanged();
@@ -115,7 +119,7 @@ private slots:
 
 private:
     void show();
-    void dropPreedit();
+    void setHeard( const QString& heard );
     void setSecret( bool secret );
     void onKeyClicked( Key* key );
     void onAlternativeSelected();
@@ -153,7 +157,9 @@ private:
     bool                                     _enterKeyActionEnabled = false;
     Qt::EnterKeyType                         _enterKeyAction        = Qt::EnterKeyDefault;
     bool _voiceOn = false;
-    bool _preedit = false; // words being heard are in the field
+    QString _heard;               // being heard, not final: on the keyboard only
+    QElapsedTimer _wrote;         // when the keyboard last wrote into the field (a final, a key)
+    static constexpr int WroteEcho = 500; // ms: a field's own report of what the keyboard wrote
     bool _allowed = true;
     bool _voiceAllowed = true;
     bool _secret = false;

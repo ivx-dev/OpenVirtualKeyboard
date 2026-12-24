@@ -85,6 +85,14 @@ if(OVK_TESTS)
     add_executable(tst_layouts tests/tst_layouts.cpp)
     target_link_libraries(tst_layouts PRIVATE Qt6::Gui Qt6::Quick Qt6::Qml Qt6::Test)
     add_test(NAME layouts COMMAND tst_layouts ${CMAKE_CURRENT_LIST_DIR}/tests/voice.qml ${CMAKE_CURRENT_LIST_DIR})
+    find_package(Qt6 QUIET COMPONENTS WebEngineQuick)
+    if(TARGET Qt6::WebEngineQuick) # the voice key in a web page
+        add_executable(tst_web tests/tst_web.cpp)
+        target_link_libraries(tst_web PRIVATE Qt6::Gui Qt6::Quick Qt6::Qml Qt6::Test Qt6::WebEngineQuick)
+        add_test(NAME web COMMAND tst_web ${CMAKE_CURRENT_LIST_DIR}/tests/web.qml)
+        set_tests_properties(web PROPERTIES ENVIRONMENT
+            "QT_PLUGIN_PATH=${CMAKE_BINARY_DIR};QT_IM_MODULE=openvirtualkeyboard;QT_QPA_PLATFORM=offscreen;QTWEBENGINE_CHROMIUM_FLAGS=--disable-gpu")
+    endif()
     set_tests_properties(voice layouts PROPERTIES ENVIRONMENT
         "QT_PLUGIN_PATH=${CMAKE_BINARY_DIR};QT_IM_MODULE=openvirtualkeyboard;QT_QPA_PLATFORM=offscreen")
 endif()
