@@ -14,6 +14,7 @@
         <file>qml/style/DefaultSpaceKeyDelegate.qml</file>
         <file>qml/style/DefaultSpecialKeyDelegate.qml</file>
         <file>qml/style/DefaultSymbolKeyDelegate.qml</file>
+        <file>qml/style/DefaultVoiceKeyDelegate.qml</file>
         <file>qml/style/fontello.ttf</file>
         <file>qml/style/Icon.qml</file>
         <file>qml/style/icon-names.js</file>

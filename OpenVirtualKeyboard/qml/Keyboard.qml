@@ -37,6 +37,7 @@ Item {
         spaceKey: Qt.createComponent( style.spaceKeyUrl )
         hideKey: Qt.createComponent( style.hideKeyUrl )
         symbolKey: Qt.createComponent( style.symbolKeyUrl )
+        voiceKey: Qt.createComponent( "style/DefaultVoiceKeyDelegate.qml" )
         languageKey: Qt.createComponent( style.languageKeyUrl )
         nextPageKey: Qt.createComponent( style.nextPageKeyUrl )
         keyPreview: Qt.createComponent( style.keyPreviewUrl )

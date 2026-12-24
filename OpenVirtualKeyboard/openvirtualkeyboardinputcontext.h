@@ -24,6 +24,7 @@ class OpenVirtualKeyboardInputContext : public QPlatformInputContext
 {
     Q_OBJECT
     Q_PROPERTY(bool shiftOn READ shiftOn WRITE setShiftOn NOTIFY shiftOnChanged)
+    Q_PROPERTY(bool voiceOn READ voiceOn WRITE setVoiceOn NOTIFY voiceOnChanged)
     Q_PROPERTY(bool shiftLocked READ shiftLocked WRITE setShiftLocked NOTIFY shiftLockedChanged)
     Q_PROPERTY(bool shiftEnabled READ shiftEnabled WRITE setShiftEnabled NOTIFY shiftEnabledChanged)
     Q_PROPERTY(KeyboardLayoutType::Type layoutType READ layoutType WRITE setLayoutType
@@ -54,7 +55,16 @@ public:
     Qt::EnterKeyType enterKeyAction() const;
     KeyboardLayoutsProvider* layoutProvider() const;
 
+public:
+    // The voice key: the host hears the person and gives the words for the focused field here: while they are
+    // being heard as preedit (final false), then committed (final true). It never hears by itself.
+    bool voiceOn() const { return _voiceOn; }
+    void setVoiceOn( bool on );
+    Q_INVOKABLE void voiceText( const QString& text, bool final );
+
 signals:
+    void voiceOnChanged();
+    void voiceRequested( bool on );
     void shiftOnChanged();
     void shiftLockedChanged();
     void shiftEnabledChanged();
@@ -115,6 +125,7 @@ private:
     KeyboardLayoutType::Type                 _layoutType            = KeyboardLayoutType::Alphabet;
     bool                                     _enterKeyActionEnabled = false;
     Qt::EnterKeyType                         _enterKeyAction        = Qt::EnterKeyDefault;
+    bool _voiceOn = false;
 };
 
 #endif // OPENVIRTUALKEYBOARDINPUTCONTEXT_H

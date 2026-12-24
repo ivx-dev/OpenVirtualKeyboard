@@ -15,6 +15,7 @@ QtObject {
     property Component hideKey
     property Component symbolKey
     property Component languageKey
+    property Component voiceKey
     property Component nextPageKey
     property Component keyPreview
     property Component keyAlternativesPreview

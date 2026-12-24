@@ -28,7 +28,8 @@ public:
         Symbol,
         NextPage,
         Hide,
-        Language
+        Language,
+        Voice
     };
     Q_ENUM(Type)
 

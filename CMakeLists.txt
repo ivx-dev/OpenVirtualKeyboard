@@ -64,3 +64,15 @@ set_target_properties(OpenVirtualKeyboard
 )
 
 target_link_libraries(OpenVirtualKeyboard PRIVATE Qt6::Core Qt6::Quick Qt6::Gui Qt6::GuiPrivate Qt6::QuickPrivate)
+
+# The voice key's test (an application with a field; offscreen): cmake -DOVK_TESTS=ON, then ctest.
+option(OVK_TESTS "Build and run the keyboard's tests" OFF)
+if(OVK_TESTS)
+    enable_testing()
+    find_package(Qt6 REQUIRED COMPONENTS Qml Test)
+    add_executable(tst_voice tests/tst_voice.cpp)
+    target_link_libraries(tst_voice PRIVATE Qt6::Gui Qt6::Quick Qt6::Qml Qt6::Test)
+    add_test(NAME voice COMMAND tst_voice ${CMAKE_CURRENT_LIST_DIR}/tests/voice.qml ${CMAKE_BINARY_DIR}/voice.png)
+    set_tests_properties(voice PROPERTIES ENVIRONMENT
+        "QT_PLUGIN_PATH=${CMAKE_BINARY_DIR};QT_IM_MODULE=openvirtualkeyboard;QT_QPA_PLATFORM=offscreen")
+endif()

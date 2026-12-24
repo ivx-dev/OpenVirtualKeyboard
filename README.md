@@ -110,6 +110,23 @@ of features it provides may be found at least interresting :)
 
 # Integration
 
+
+## Voice key
+
+The alphabet layout has a key `{ "type": "voice" }` (a microphone, lit while on). The keyboard never hears by
+itself: the application does, and gives it the words for the focused field. It finds the keyboard without
+linking to it, as a property of the application object:
+
+```cpp
+QObject* ovk = qApp->property("openVirtualKeyboard").value<QObject*>();
+QObject::connect(ovk, SIGNAL(voiceRequested(bool)), hearer, SLOT(setHearing(bool)));    // the key pressed
+QMetaObject::invokeMethod(ovk, "voiceText", Q_ARG(QString, words), Q_ARG(bool, false)); // being heard: preedit
+QMetaObject::invokeMethod(ovk, "voiceText", Q_ARG(QString, words), Q_ARG(bool, true));  // final: committed
+```
+
+`voiceOn` is the key's state (the application may set it, for instance off when the field loses focus).
+Its test: `cmake -DOVK_TESTS=ON ...`, then `ctest` (offscreen).
+
 ## Basic usage
 
 OpenVirtualKeyboard is ment to be out-of-the-box solution which in its base does not require

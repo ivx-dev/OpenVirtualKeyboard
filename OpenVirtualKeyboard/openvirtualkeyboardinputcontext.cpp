@@ -26,6 +26,7 @@ OpenVirtualKeyboardInputContext::OpenVirtualKeyboardInputContext( const QStringL
     const bool noScroll =
         params.contains( QStringLiteral( "noContentScrolling" ), Qt::CaseInsensitive );
 
+    qApp->setProperty( "openVirtualKeyboard", QVariant::fromValue<QObject*>( this ));
     _keyboardComponentUrl = inOwnWindow ? QUrl( "qrc:///ovk/qml/KeyboardWindow.qml" )
                                         : QUrl( "qrc:///ovk/qml/Keyboard.qml" );
 
@@ -150,6 +151,9 @@ void OpenVirtualKeyboardInputContext::onKeyClicked( Key* key )
         case Key::Language:
             // noop, this is handled via QML
             break;
+        case Key::Voice:
+            setVoiceOn( !_voiceOn );
+            break;
     }
 }
 
@@ -204,6 +208,26 @@ void OpenVirtualKeyboardInputContext::setShiftLocked( bool shiftLocked )
 
     _shiftLocked = shiftLocked;
     emit shiftLockedChanged();
+}
+
+void OpenVirtualKeyboardInputContext::setVoiceOn( bool on )
+{
+    if (_voiceOn == on)
+        return;
+    _voiceOn = on;
+    emit voiceOnChanged();
+    emit voiceRequested( on );
+}
+
+void OpenVirtualKeyboardInputContext::voiceText( const QString& text, bool final )
+{
+    if (!_focusObject)
+        return;
+    QInputMethodEvent event( final ? QString() : text,
+                             { { QInputMethodEvent::TextFormat, 0, final ? 0 : int( text.size() ), QVariant() } } );
+    if (final)
+        event.setCommitString( text );
+    QGuiApplication::sendEvent( _focusObject, &event );
 }
 
 void OpenVirtualKeyboardInputContext::handleKeyClicked( const QString& character )

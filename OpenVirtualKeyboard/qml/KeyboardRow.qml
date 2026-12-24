@@ -119,6 +119,20 @@ Row {
                 }
             }
             DelegateChoice {
+                roleValue: "voice"
+                Key {
+                    id: voiceButton
+                    objectName: "ovk-voice-key"
+                    property real __stretch: modelData.hasOwnProperty( "stretch" ) ? modelData.stretch : 1
+                    readonly property bool voiceOn: InputContext.voiceOn
+                    delegate: style.voiceKey.createObject( voiceButton )
+                    type: Key.Voice
+                    height: root.height
+                    width: __stretch * adaptedStretch * baseWidth
+                    Component.onDestruction: delegate.destroy()
+                }
+            }
+            DelegateChoice {
                 roleValue: "space"
                 Key {
                     id: spaceButton
