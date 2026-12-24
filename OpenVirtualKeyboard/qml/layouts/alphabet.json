@@ -1,51 +1,181 @@
 [
-    [
-        [
-            { "type": "key", "text": "q", "alternatives": "A" },
-            { "type": "key", "text": "w", "alternatives": "W" },
-            { "type": "key", "text": "e", "alternatives": "E" },
-            { "type": "key", "text": "r", "alternatives": "R" },
-            { "type": "key", "text": "t", "alternatives": "T" },
-            { "type": "key", "text": "y", "alternatives": "Y" },
-            { "type": "key", "text": "u", "alternatives": "U" },
-            { "type": "key", "text": "i", "alternatives": "I" },
-            { "type": "key", "text": "o", "alternatives": "O" },
-            { "type": "key", "text": "p", "alternatives": "P" },
-            { "type": "backspace" }
-        ],
-        [
-            { "type": "filler", "stretch": 0.32 },
-            { "type": "key", "text": "a", "alternatives": "a" },
-            { "type": "key", "text": "s", "alternatives": "s" },
-            { "type": "key", "text": "d", "alternatives": "E" },
-            { "type": "key", "text": "f", "alternatives": "R" },
-            { "type": "key", "text": "g", "alternatives": "T" },
-            { "type": "key", "text": "h", "alternatives": "Y" },
-            { "type": "key", "text": "j", "alternatives": "U" },
-            { "type": "key", "text": "k", "alternatives": "I" },
-            { "type": "key", "text": "l", "alternatives": "O" },
-            { "type": "enter", "stretch": 1.8 }
-        ],
-        [
-            { "type": "shift", "stretch": 1.15 },
-            { "type": "key", "text": "z", "alternatives": "A" },
-            { "type": "key", "text": "x", "alternatives": "W" },
-            { "type": "key", "text": "c", "alternatives": "E" },
-            { "type": "key", "text": "v", "alternatives": "R" },
-            { "type": "key", "text": "b", "alternatives": "T" },
-            { "type": "key", "text": "n", "alternatives": "Y" },
-            { "type": "key", "text": "m", "alternatives": "U" },
-            { "type": "key", "text": ",", "alternatives": "I" },
-            { "type": "key", "text": ".", "alternatives": "O" },
-            { "type": "shift", "stretch": 1.3 }
-        ],
-        [
-            { "type": "symbol", "text": "&123" },
-            { "type": "language" },
-            { "type": "voice" },
-            { "type": "space", "stretch": 4 },
-            { "type": "key", "text": ":-)", "alternatives": [ ";-)", ":-)", ":-D", ":-(", "<3" ] },
-            { "type": "hide" }
-        ]
+ [
+  [
+   {
+    "type": "key",
+    "text": "q"
+   },
+   {
+    "type": "key",
+    "text": "w"
+   },
+   {
+    "type": "key",
+    "text": "e",
+    "alternatives": "éèêë"
+   },
+   {
+    "type": "key",
+    "text": "r"
+   },
+   {
+    "type": "key",
+    "text": "t"
+   },
+   {
+    "type": "key",
+    "text": "y",
+    "alternatives": "ý"
+   },
+   {
+    "type": "key",
+    "text": "u",
+    "alternatives": "úùûü"
+   },
+   {
+    "type": "key",
+    "text": "i",
+    "alternatives": "íìîï"
+   },
+   {
+    "type": "key",
+    "text": "o",
+    "alternatives": "óòôöø"
+   },
+   {
+    "type": "key",
+    "text": "p"
+   },
+   {
+    "type": "backspace"
+   }
+  ],
+  [
+   {
+    "type": "filler",
+    "stretch": 0.32
+   },
+   {
+    "type": "key",
+    "text": "a",
+    "alternatives": "àáâäå"
+   },
+   {
+    "type": "key",
+    "text": "s"
+   },
+   {
+    "type": "key",
+    "text": "d"
+   },
+   {
+    "type": "key",
+    "text": "f"
+   },
+   {
+    "type": "key",
+    "text": "g"
+   },
+   {
+    "type": "key",
+    "text": "h"
+   },
+   {
+    "type": "key",
+    "text": "j"
+   },
+   {
+    "type": "key",
+    "text": "k"
+   },
+   {
+    "type": "key",
+    "text": "l"
+   },
+   {
+    "type": "enter",
+    "stretch": 1.8
+   }
+  ],
+  [
+   {
+    "type": "shift",
+    "stretch": 1.15
+   },
+   {
+    "type": "key",
+    "text": "z"
+   },
+   {
+    "type": "key",
+    "text": "x"
+   },
+   {
+    "type": "key",
+    "text": "c",
+    "alternatives": "ç"
+   },
+   {
+    "type": "key",
+    "text": "v"
+   },
+   {
+    "type": "key",
+    "text": "b"
+   },
+   {
+    "type": "key",
+    "text": "n",
+    "alternatives": "ñ"
+   },
+   {
+    "type": "key",
+    "text": "m"
+   },
+   {
+    "type": "key",
+    "text": ",",
+    "alternatives": "!?;:"
+   },
+   {
+    "type": "key",
+    "text": ".",
+    "alternatives": "…-"
+   },
+   {
+    "type": "shift",
+    "stretch": 1.3
+   }
+  ],
+  [
+   {
+    "type": "symbol",
+    "text": "&123"
+   },
+   {
+    "type": "language"
+   },
+   {
+    "type": "voice"
+   },
+   {
+    "type": "space",
+    "stretch": 4
+   },
+   {
+    "type": "key",
+    "text": ":-)",
+    "alternatives": [
+     ";-)",
+     ":-)",
+     ":-D",
+     ":-(",
+     "<3"
     ]
+   },
+   {
+    "type": "hide"
+   }
+  ]
+ ]
 ]

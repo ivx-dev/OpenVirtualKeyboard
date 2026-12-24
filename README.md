@@ -127,6 +127,14 @@ QMetaObject::invokeMethod(ovk, "voiceText", Q_ARG(QString, words), Q_ARG(bool, t
 `voiceOn` is the key's state (the application may set it, for instance off when the field loses focus).
 Its test: `cmake -DOVK_TESTS=ON ...`, then `ctest` (offscreen).
 
+## Install and languages (this fork)
+
+`cmake --install` puts the plugin and its languages' layouts in Qt's own plugin folder,
+`${QT6_INSTALL_PLUGINS}/platforminputcontexts/` (on the target `/usr/lib/plugins/...`; `-DOVK_INSTALL_DIR` to change
+it); the application sets `QT_IM_MODULE=openvirtualkeyboard`. Languages: the built-in en_US, and in `layouts/`
+de_DE, fr_FR, es_ES, it_IT, ro_RO, ru_RU, uk_UA, made by `tools/make-layouts.py`: each key offers on a long press only
+its own accented letters, and each alphabet has the voice key. `tests/tst_layouts` checks every language.
+
 ## Basic usage
 
 OpenVirtualKeyboard is ment to be out-of-the-box solution which in its base does not require

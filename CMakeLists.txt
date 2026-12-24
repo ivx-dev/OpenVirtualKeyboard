@@ -65,6 +65,15 @@ set_target_properties(OpenVirtualKeyboard
 
 target_link_libraries(OpenVirtualKeyboard PRIVATE Qt6::Core Qt6::Quick Qt6::Gui Qt6::GuiPrivate Qt6::QuickPrivate)
 
+# Installed for a target (the recipe): the plugin and its languages' layouts in Qt's own plugin folder
+# (platforminputcontexts/, where the plugin looks for layouts/ beside itself). The build tree gets the same
+# layouts beside the built plugin, for its tests.
+set(OVK_INSTALL_DIR "${QT6_INSTALL_PLUGINS}/platforminputcontexts" CACHE PATH "where the plugin is installed")
+install(TARGETS OpenVirtualKeyboard LIBRARY DESTINATION "${OVK_INSTALL_DIR}" RUNTIME DESTINATION "${OVK_INSTALL_DIR}")
+install(DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/layouts/ DESTINATION "${OVK_INSTALL_DIR}/layouts")
+add_custom_command(TARGET OpenVirtualKeyboard POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_directory
+    ${CMAKE_CURRENT_LIST_DIR}/layouts ${CMAKE_BINARY_DIR}/platforminputcontexts/layouts VERBATIM)
+
 # The voice key's test (an application with a field; offscreen): cmake -DOVK_TESTS=ON, then ctest.
 option(OVK_TESTS "Build and run the keyboard's tests" OFF)
 if(OVK_TESTS)
@@ -73,6 +82,9 @@ if(OVK_TESTS)
     add_executable(tst_voice tests/tst_voice.cpp)
     target_link_libraries(tst_voice PRIVATE Qt6::Gui Qt6::Quick Qt6::Qml Qt6::Test)
     add_test(NAME voice COMMAND tst_voice ${CMAKE_CURRENT_LIST_DIR}/tests/voice.qml ${CMAKE_BINARY_DIR}/voice.png)
-    set_tests_properties(voice PROPERTIES ENVIRONMENT
+    add_executable(tst_layouts tests/tst_layouts.cpp)
+    target_link_libraries(tst_layouts PRIVATE Qt6::Gui Qt6::Quick Qt6::Qml Qt6::Test)
+    add_test(NAME layouts COMMAND tst_layouts ${CMAKE_CURRENT_LIST_DIR}/tests/voice.qml ${CMAKE_CURRENT_LIST_DIR})
+    set_tests_properties(voice layouts PROPERTIES ENVIRONMENT
         "QT_PLUGIN_PATH=${CMAKE_BINARY_DIR};QT_IM_MODULE=openvirtualkeyboard;QT_QPA_PLATFORM=offscreen")
 endif()

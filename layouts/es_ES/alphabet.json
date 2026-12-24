@@ -1,0 +1,179 @@
+[
+ [
+  [
+   {
+    "type": "key",
+    "text": "q"
+   },
+   {
+    "type": "key",
+    "text": "w"
+   },
+   {
+    "type": "key",
+    "text": "e",
+    "alternatives": "é"
+   },
+   {
+    "type": "key",
+    "text": "r"
+   },
+   {
+    "type": "key",
+    "text": "t"
+   },
+   {
+    "type": "key",
+    "text": "y"
+   },
+   {
+    "type": "key",
+    "text": "u",
+    "alternatives": "úü"
+   },
+   {
+    "type": "key",
+    "text": "i",
+    "alternatives": "í"
+   },
+   {
+    "type": "key",
+    "text": "o",
+    "alternatives": "ó"
+   },
+   {
+    "type": "key",
+    "text": "p"
+   },
+   {
+    "type": "backspace"
+   }
+  ],
+  [
+   {
+    "type": "key",
+    "text": "a",
+    "alternatives": "á"
+   },
+   {
+    "type": "key",
+    "text": "s"
+   },
+   {
+    "type": "key",
+    "text": "d"
+   },
+   {
+    "type": "key",
+    "text": "f"
+   },
+   {
+    "type": "key",
+    "text": "g"
+   },
+   {
+    "type": "key",
+    "text": "h"
+   },
+   {
+    "type": "key",
+    "text": "j"
+   },
+   {
+    "type": "key",
+    "text": "k"
+   },
+   {
+    "type": "key",
+    "text": "l"
+   },
+   {
+    "type": "key",
+    "text": "ñ"
+   },
+   {
+    "type": "enter",
+    "stretch": 1.4
+   }
+  ],
+  [
+   {
+    "type": "shift",
+    "stretch": 1.15
+   },
+   {
+    "type": "key",
+    "text": "z"
+   },
+   {
+    "type": "key",
+    "text": "x"
+   },
+   {
+    "type": "key",
+    "text": "c"
+   },
+   {
+    "type": "key",
+    "text": "v"
+   },
+   {
+    "type": "key",
+    "text": "b"
+   },
+   {
+    "type": "key",
+    "text": "n",
+    "alternatives": "ñ"
+   },
+   {
+    "type": "key",
+    "text": "m"
+   },
+   {
+    "type": "key",
+    "text": ",",
+    "alternatives": "!?;:"
+   },
+   {
+    "type": "key",
+    "text": ".",
+    "alternatives": "…-"
+   },
+   {
+    "type": "shift",
+    "stretch": 1.3
+   }
+  ],
+  [
+   {
+    "type": "symbol",
+    "text": "&123"
+   },
+   {
+    "type": "language"
+   },
+   {
+    "type": "voice"
+   },
+   {
+    "type": "space",
+    "stretch": 4
+   },
+   {
+    "type": "key",
+    "text": ":-)",
+    "alternatives": [
+     ";-)",
+     ":-)",
+     ":-D",
+     ":-(",
+     "<3"
+    ]
+   },
+   {
+    "type": "hide"
+   }
+  ]
+ ]
+]
