@@ -24,6 +24,7 @@ public:
     void enableAnimation( bool enabled ) override;
     void updateFocusItem( QQuickItem* focusItem ) override;
     void show() override;
+    void updateCursor() override;
     void hide() override;
     bool isAnimating() const override;
 

@@ -9,6 +9,8 @@
 
 #include <memory>
 #include <qpa/qplatforminputcontext.h>
+#include <QElapsedTimer>
+#include <QSizeF>
 #include <QPointer>
 #include <QUrl>
 #include "keyboardlayouttype.h"
@@ -25,6 +27,12 @@ class OpenVirtualKeyboardInputContext : public QPlatformInputContext
     Q_OBJECT
     Q_PROPERTY(bool shiftOn READ shiftOn WRITE setShiftOn NOTIFY shiftOnChanged)
     Q_PROPERTY(bool voiceOn READ voiceOn WRITE setVoiceOn NOTIFY voiceOnChanged)
+    // What the application may say (README, "Its place"):
+    Q_PROPERTY(bool allowed READ allowed WRITE setAllowed NOTIFY allowedChanged)
+    Q_PROPERTY(bool voiceAllowed READ voiceAllowed WRITE setVoiceAllowed NOTIFY voiceEnabledChanged)
+    Q_PROPERTY(bool voiceEnabled READ voiceEnabled NOTIFY voiceEnabledChanged)
+    Q_PROPERTY(bool secret READ secret NOTIFY voiceEnabledChanged)  // what is typed in the field is hidden
+    Q_PROPERTY(QSizeF room READ room WRITE setRoom NOTIFY roomChanged)
     Q_PROPERTY(bool shiftLocked READ shiftLocked WRITE setShiftLocked NOTIFY shiftLockedChanged)
     Q_PROPERTY(bool shiftEnabled READ shiftEnabled WRITE setShiftEnabled NOTIFY shiftEnabledChanged)
     Q_PROPERTY(KeyboardLayoutType::Type layoutType READ layoutType WRITE setLayoutType
@@ -41,6 +49,8 @@ public:
 
     bool isValid() const override;
     void setFocusObject( QObject* object ) override;
+    void update( Qt::InputMethodQueries queries ) override;
+    QRectF keyboardRect() const override;
     bool isAnimating() const override;
 
     void showInputPanel() override;
@@ -62,9 +72,24 @@ public:
     void setVoiceOn( bool on );
     Q_INVOKABLE void voiceText( const QString& text, bool final );
 
+    // While it is not allowed it does not come up, and goes away.
+    bool allowed() const { return _allowed; }
+    void setAllowed( bool allowed );
+    // The voice key: none for a field that hides what is typed, whatever the application says.
+    bool voiceAllowed() const { return _voiceAllowed; }
+    void setVoiceAllowed( bool allowed );
+    bool voiceEnabled() const { return _voiceAllowed && !_secret; }
+    bool secret() const { return _secret; }
+    // How large it is, in the lower left corner of the window; empty: the window's width.
+    QSizeF room() const { return _room; }
+    void setRoom( const QSizeF& room );
+
 signals:
     void voiceOnChanged();
     void voiceRequested( bool on );
+    void allowedChanged();
+    void voiceEnabledChanged();
+    void roomChanged();
     void shiftOnChanged();
     void shiftLockedChanged();
     void shiftEnabledChanged();
@@ -90,6 +115,8 @@ private slots:
 
 private:
     void show();
+    void dropPreedit();
+    void setSecret( bool secret );
     void onKeyClicked( Key* key );
     void onAlternativeSelected();
     void setupTextChangedListener();
@@ -126,6 +153,14 @@ private:
     bool                                     _enterKeyActionEnabled = false;
     Qt::EnterKeyType                         _enterKeyAction        = Qt::EnterKeyDefault;
     bool _voiceOn = false;
+    bool _preedit = false; // words being heard are in the field
+    bool _allowed = true;
+    bool _voiceAllowed = true;
+    bool _secret = false;
+    bool _asked = false; // the field wants the keyboard: it comes when it may
+    QSizeF _room;
+    int _hints = 0;
+    QElapsedTimer _entered;
 };
 
 #endif // OPENVIRTUALKEYBOARDINPUTCONTEXT_H

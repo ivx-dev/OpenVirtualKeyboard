@@ -125,6 +125,7 @@ Row {
                     objectName: "ovk-voice-key"
                     property real __stretch: modelData.hasOwnProperty( "stretch" ) ? modelData.stretch : 1
                     readonly property bool voiceOn: InputContext.voiceOn
+                    enabled: InputContext.voiceEnabled
                     delegate: style.voiceKey.createObject( voiceButton )
                     type: Key.Voice
                     height: root.height

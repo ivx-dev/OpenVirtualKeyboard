@@ -51,11 +51,93 @@ bool OpenVirtualKeyboardInputContext::isValid() const
 
 void OpenVirtualKeyboardInputContext::setFocusObject( QObject* object )
 {
+    if (_focusObject != object) { // the field is left
+        _entered.invalidate();
+        setVoiceOn( false );
+        _asked = false;
+    }
     _focusObject = object;
     _positioner->updateFocusItem( imEnabledFocusItem() );
     setupTextChangedListener();
     updateEnterKeyAction();
     updateInputMethodHints();
+}
+
+// A page is one item with many fields: which one has the focus, whether any has, and where its cursor is, change
+// while the focus object stays the same.
+void OpenVirtualKeyboardInputContext::update( Qt::InputMethodQueries queries )
+{
+    if (queries & ( Qt::ImEnabled | Qt::ImHints )) {
+        auto item = imEnabledFocusItem();
+        _positioner->updateFocusItem( item );
+        if (!item) {
+            updateInputMethodHints();
+            setVoiceOn( false );
+            _asked = false;
+            if (_visible)
+                hideInputPanel();
+        } else {
+            const int hints = item->inputMethodQuery( Qt::ImHints ).toInt();
+            if (hints != _hints)
+                updateInputMethodHints();
+            if (_asked && !_visible && _keyboardCreated)
+                show();
+        }
+    }
+    if (_visible && ( queries & ( Qt::ImCursorRectangle | Qt::ImEnabled )))
+        _positioner->updateCursor();
+}
+
+QRectF OpenVirtualKeyboardInputContext::keyboardRect() const
+{
+    auto keyboard = _keyboardCreator ? qobject_cast<QQuickItem*>( _keyboardCreator->keyboardObject() ) : nullptr;
+    return keyboard && _visible ? keyboard->mapRectToScene( keyboard->boundingRect() ) : QRectF();
+}
+
+void OpenVirtualKeyboardInputContext::setAllowed( bool allowed )
+{
+    if (_allowed == allowed)
+        return;
+    _allowed = allowed;
+    if (!allowed) {
+        const bool asked = _asked;
+        setVoiceOn( false );
+        if (_visible)
+            hideInputPanel();
+        _asked = asked;
+    } else if (_asked) {
+        showInputPanel();
+    }
+    emit allowedChanged();
+}
+
+void OpenVirtualKeyboardInputContext::setVoiceAllowed( bool allowed )
+{
+    if (_voiceAllowed == allowed)
+        return;
+    _voiceAllowed = allowed;
+    if (!allowed)
+        setVoiceOn( false );
+    emit voiceEnabledChanged();
+}
+
+void OpenVirtualKeyboardInputContext::setSecret( bool secret )
+{
+    if (_secret == secret)
+        return;
+    _secret = secret;
+    if (secret)
+        setVoiceOn( false );
+    emit voiceEnabledChanged();
+}
+
+void OpenVirtualKeyboardInputContext::setRoom( const QSizeF& room )
+{
+    if (_room == room)
+        return;
+    _room = room;
+    emit roomChanged();
+    emitKeyboardRectChanged();
 }
 
 bool OpenVirtualKeyboardInputContext::isAnimating() const
@@ -65,6 +147,11 @@ bool OpenVirtualKeyboardInputContext::isAnimating() const
 
 void OpenVirtualKeyboardInputContext::showInputPanel()
 {
+    if (_entered.isValid() && _entered.elapsed() < 600)
+        return;
+    _asked = true;
+    if (!_allowed)
+        return;
     if (_keyboardCreated) {
         updateInputMethodHints();
         show();
@@ -75,6 +162,8 @@ void OpenVirtualKeyboardInputContext::showInputPanel()
 
 void OpenVirtualKeyboardInputContext::hideInputPanel()
 {
+    setVoiceOn( false );
+    _asked = false;
     _visible = false;
     _positioner->hide();
     emitInputPanelVisibleChanged();
@@ -122,6 +211,9 @@ void OpenVirtualKeyboardInputContext::onKeyClicked( Key* key )
 {
     if (!key)
         return;
+
+    if (key->type() != Key::Voice) // whoever types, does not speak
+        setVoiceOn( false );
 
     switch ( key->type() ) {
         case Key::KeyDefault:
@@ -212,22 +304,37 @@ void OpenVirtualKeyboardInputContext::setShiftLocked( bool shiftLocked )
 
 void OpenVirtualKeyboardInputContext::setVoiceOn( bool on )
 {
+    if (on && !voiceEnabled())
+        return;
     if (_voiceOn == on)
         return;
     _voiceOn = on;
+    if (!on)
+        dropPreedit(); // what was still being heard is not half-written
     emit voiceOnChanged();
     emit voiceRequested( on );
 }
 
 void OpenVirtualKeyboardInputContext::voiceText( const QString& text, bool final )
 {
-    if (!_focusObject)
+    if (!_focusObject || !_voiceOn)
         return;
+    _preedit = !final && !text.isEmpty();
     QInputMethodEvent event( final ? QString() : text,
                              { { QInputMethodEvent::TextFormat, 0, final ? 0 : int( text.size() ), QVariant() } } );
     if (final)
         event.setCommitString( text );
     QGuiApplication::sendEvent( _focusObject, &event );
+}
+
+void OpenVirtualKeyboardInputContext::dropPreedit()
+{
+    if (!_preedit)
+        return;
+    _preedit = false;
+    QInputMethodEvent event;
+    if (_focusObject)
+        QGuiApplication::sendEvent( _focusObject, &event );
 }
 
 void OpenVirtualKeyboardInputContext::handleKeyClicked( const QString& character )
@@ -316,9 +423,12 @@ void OpenVirtualKeyboardInputContext::onTextChanged()
 
 void OpenVirtualKeyboardInputContext::show()
 {
+    if (!_allowed)
+        return;
     _visible = true;
     _positioner->show();
     emitInputPanelVisibleChanged();
+    emitKeyboardRectChanged();
 }
 
 void OpenVirtualKeyboardInputContext::updateEnterKeyAction()
@@ -396,11 +506,16 @@ void OpenVirtualKeyboardInputContext::updateInputMethodHints()
     });
 
     auto imEnabledItem = imEnabledFocusItem();
-    if (!imEnabledItem)
+    if (!imEnabledItem) {
+        _hints = 0;
+        setSecret( false );
         return;
+    }
 
     const int  hints       = imEnabledItem->inputMethodQuery( Qt::ImHints ).toInt();
     const auto layoutHints = static_cast<Type>( hints );
+    _hints = hints;
+    setSecret( hints & Qt::ImhHiddenText );
 
     shiftOn      = layoutHints & ( Qt::ImhPreferUppercase | Qt::ImhUppercaseOnly );
     shiftLock    = layoutHints & Qt::ImhUppercaseOnly;
@@ -514,6 +629,11 @@ void OpenVirtualKeyboardInputContext::handleEnter()
     QGuiApplication::postEvent( _focusObject, pressEvent );
     auto releaseEvent = new QKeyEvent( QEvent::KeyRelease, Qt::Key_Enter, Qt::NoModifier );
     QGuiApplication::postEvent( _focusObject, releaseEvent );
+    if (!( _hints & Qt::ImhMultiLine )) // one line is done with it, and what it brings is not covered
+    {
+        hideInputPanel();
+        _entered.start(); // a page asks for the keyboard again at each Enter
+    }
 }
 
 void OpenVirtualKeyboardInputContext::handleShiftKey()

@@ -135,6 +135,21 @@ it); the application sets `QT_IM_MODULE=openvirtualkeyboard`. Languages: the bui
 de_DE, fr_FR, es_ES, it_IT, ro_RO, ru_RU, uk_UA, made by `tools/make-layouts.py`: each key offers on a long press only
 its own accented letters, and each alphabet has the voice key. `tests/tst_layouts` checks every language.
 
+## Its place, and when it may come
+
+Said by the application on the same object, as properties:
+
+| property | |
+|---|---|
+| `room` (`QSizeF`) | how large the keyboard is, in the lower left corner of the window; empty: as wide as the window |
+| `allowed` | false: it does not come, and goes away. A field that asked for it meanwhile gets it when it may |
+| `voiceAllowed` | false: the voice key is off and cannot be pressed |
+| `secret` (read) | the field hides what is typed (`Qt::ImhHiddenText`): then there is no voice key either |
+
+An item that is higher than what the keyboard leaves, as a web page is, is lifted for its cursor alone, and which of its fields has
+the focus is followed. A key pressed, the field left, the keyboard hidden: the voice key goes off, and what was still being heard is
+dropped. After Enter in a field of one line the keyboard goes.
+
 ## Basic usage
 
 OpenVirtualKeyboard is ment to be out-of-the-box solution which in its base does not require

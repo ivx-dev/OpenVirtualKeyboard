@@ -129,6 +129,12 @@ void InjectedKeyboardPositioner::show()
     } );
 }
 
+void InjectedKeyboardPositioner::updateCursor()
+{
+    if (_shown && !isAnimating())
+        updateContentItemPosition( true );
+}
+
 void InjectedKeyboardPositioner::hide()
 {
     _shown = false;
@@ -161,8 +167,13 @@ void InjectedKeyboardPositioner::updateContentItemPosition( bool updateKeyboardP
     if (!_shown)
         _keyboard->setVisible( false );
 
-    auto focusItemBottom = _contentItem->mapFromItem( _focusItem, QPointF( 0, 0 )).y()
-        + _focusItem->height() + 5; // count with 5px spacing
+    const auto focusItemTop = _contentItem->mapFromItem( _focusItem, QPointF( 0, 0 )).y();
+    auto focusItemBottom = focusItemTop + _focusItem->height() + 5; // count with 5px spacing
+    // An item that is higher than what the keyboard leaves (a page, a long text) is lifted for its cursor alone.
+    if (_focusItem->height() > _contentItem->height() - _keyboard->height()) {
+        const auto cursor = _focusItem->inputMethodQuery( Qt::ImCursorRectangle ).toRectF();
+        focusItemBottom = qMin( focusItemBottom, focusItemTop + cursor.bottom() + 20 );
+    }
     auto keyboardTop = _contentItem->height() - _keyboard->height();
     _offset = _scrollContentItem
                  ? focusItemBottom > keyboardTop ? focusItemBottom - keyboardTop : 0

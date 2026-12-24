@@ -13,16 +13,17 @@ import "style"
 Item {
     id: keyboard
     
-    property real padding: width * 0.05
-    property real leftPadding: width * 0.05
-    property real rightPadding: width * 0.05
-    property real topPadding: width * 0.005
-    property real bottomPadding: width * 0.045
+    readonly property bool given: InputContext.room.height > 0   // by the application, and then all of it is keys
+    property real padding: given ? 4 : width * 0.05
+    property real leftPadding: padding
+    property real rightPadding: padding
+    property real topPadding: given ? 4 : width * 0.005
+    property real bottomPadding: given ? 4 : width * 0.045
     property KeyboardStyle style: KeyboardStyle {}
 
     objectName: "keyboard"
-    width: parent ? parent.width : 0
-    height: width * 0.34
+    width: InputContext.room.width > 0 ? InputContext.room.width : parent ? parent.width : 0
+    height: given ? InputContext.room.height : width * 0.34
     parent: Overlay.overlay
     z:1;
 
