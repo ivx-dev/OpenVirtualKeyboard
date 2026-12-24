@@ -6,6 +6,7 @@
 
 import QtQuick 2.12
 import QtQml 2.12
+import OpenVirtualKeyboard 1.0
 
 Rectangle {
     id: bg
