@@ -517,7 +517,9 @@ void OpenVirtualKeyboardInputContext::updateInputMethodHints()
     const int  hints       = imEnabledItem->inputMethodQuery( Qt::ImHints ).toInt();
     const auto layoutHints = static_cast<Type>( hints );
     _hints = hints;
-    setSecret( hints & Qt::ImhHiddenText );
+    // a password, or anything that must not be kept (Qt 6's password field says ImhSensitiveData, not always
+    // ImhHiddenText): no voice key, since what is said goes to a model elsewhere
+    setSecret( hints & ( Qt::ImhHiddenText | Qt::ImhSensitiveData ));
 
     shiftOn      = layoutHints & ( Qt::ImhPreferUppercase | Qt::ImhUppercaseOnly );
     shiftLock    = layoutHints & Qt::ImhUppercaseOnly;

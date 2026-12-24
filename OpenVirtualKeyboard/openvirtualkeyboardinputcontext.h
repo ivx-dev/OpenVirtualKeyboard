@@ -31,7 +31,7 @@ class OpenVirtualKeyboardInputContext : public QPlatformInputContext
     Q_PROPERTY(bool allowed READ allowed WRITE setAllowed NOTIFY allowedChanged)
     Q_PROPERTY(bool voiceAllowed READ voiceAllowed WRITE setVoiceAllowed NOTIFY voiceEnabledChanged)
     Q_PROPERTY(bool voiceEnabled READ voiceEnabled NOTIFY voiceEnabledChanged)
-    Q_PROPERTY(bool secret READ secret NOTIFY voiceEnabledChanged)  // what is typed in the field is hidden
+    Q_PROPERTY(bool secret READ secret NOTIFY voiceEnabledChanged)  // a password, or data that must not be kept
     Q_PROPERTY(QSizeF room READ room WRITE setRoom NOTIFY roomChanged)
     Q_PROPERTY(bool shiftLocked READ shiftLocked WRITE setShiftLocked NOTIFY shiftLockedChanged)
     Q_PROPERTY(bool shiftEnabled READ shiftEnabled WRITE setShiftEnabled NOTIFY shiftEnabledChanged)

@@ -11,6 +11,7 @@
 #include <QQuickItem>
 #include <QTest>
 #include <QSignalSpy>
+#include <QList>
 #include <QTimer>
 #include <cstdio>
 static QQuickItem* find(QQuickItem* i, const QString& name) {
@@ -46,6 +47,44 @@ int main(int argc, char** argv) {
         QTest::mouseClick(w, Qt::LeftButton, {}, at.toPoint());
         check(!ovk->property("voiceOn").toBool(), "pressed again, it is off");
         check(asks.count() == 2 && !asks.at(1).at(0).toBool(), "and the application is told to stop");
+
+        // Off, words that still come are not the field's.
+        QMetaObject::invokeMethod(ovk, "voiceText", Q_ARG(QString, " late"), Q_ARG(bool, true));
+        check(field->property("text").toString() == "buy milk and bread.", "while off, words that still come are not written");
+
+        // A letter typed: whoever types does not speak, and what was half heard goes.
+        QTest::mouseClick(w, Qt::LeftButton, {}, at.toPoint());
+        QMetaObject::invokeMethod(ovk, "voiceText", Q_ARG(QString, "half hea"), Q_ARG(bool, false));
+        QQuickItem* letter = nullptr;
+        QList<QQuickItem*> stack{w->contentItem()};
+        while (!stack.isEmpty() && !letter) {
+            auto* i = stack.takeLast();
+            if (QString(i->metaObject()->className()).startsWith("Key") && i->property("text").toString() == "q") letter = i;
+            stack << i->childItems();
+        }
+        check(letter, "the letter q is a key");
+        if (letter) QTest::mouseClick(w, Qt::LeftButton, {}, letter->mapToScene(QPointF(letter->width() / 2, letter->height() / 2)).toPoint());
+        check(!ovk->property("voiceOn").toBool() && asks.count() == 4 && !asks.last().at(0).toBool(), "a letter typed turns the voice key off and says so");
+        check(field->property("preeditText").toString().isEmpty() && field->property("text").toString() == "buy milk and bread.q",
+              "what was half heard is dropped, the letter is written");
+
+        // The field left: the voice key goes off.
+        QTest::mouseClick(w, Qt::LeftButton, {}, at.toPoint());
+        check(ovk->property("voiceOn").toBool(), "on again for the first field");
+        auto* other = find(w->contentItem(), "field2");
+        other->forceActiveFocus();
+        QTest::qWait(100);
+        check(!ovk->property("voiceOn").toBool() && !asks.last().at(0).toBool(), "the field left, the voice key is off and says so");
+
+        // A field that hides what is typed has no voice key.
+        auto* secret = find(w->contentItem(), "secret");
+        secret->forceActiveFocus();
+        QGuiApplication::inputMethod()->show();
+        QTest::qWait(700);
+        check(!ovk->property("voiceEnabled").toBool(), "a password field: no voice key");
+        auto* key2 = find(w->contentItem(), "ovk-voice-key");
+        if (key2) QTest::mouseClick(w, Qt::LeftButton, {}, key2->mapToScene(QPointF(key2->width() / 2, key2->height() / 2)).toPoint());
+        check(!ovk->property("voiceOn").toBool(), "pressed there, it stays off");
         app.exit(bad ? 1 : 0);
     });
     return app.exec();
