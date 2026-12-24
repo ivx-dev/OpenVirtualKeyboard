@@ -37,10 +37,16 @@ int main(int argc, char** argv) {
         bool asked = ovk->property("voiceOn").toBool();
         check(asked, "pressed, the voice key is on");
         check(asks.count() == 1 && asks.at(0).at(0).toBool(), "and the application is asked to hear");
+        QTest::qWait(50);
+        auto* heard = find(w->contentItem(), "ovk-heard"); // what the person sees on the space bar, not only the property
+        check(heard && heard->isVisible() && heard->property("text").toString() == QString::fromUtf8("listening…"),
+              "the space bar shows 'listening…' until words come");
         QMetaObject::invokeMethod(ovk, "voiceText", Q_ARG(QString, "buy milk and"), Q_ARG(bool, false));
         check(field->property("text").toString().isEmpty(), "words being heard are not yet the field's text");
         check(ovk->property("heard").toString() == "buy milk and" && field->property("preeditText").toString().isEmpty(),
               "they are shown on the keyboard, and not put into the field (not even as preedit)");
+        QTest::qWait(50);
+        check(heard && heard->isVisible() && heard->property("text").toString() == "buy milk and", "and seen on the space bar");
         if (argc > 2) w->grabWindow().save(QString(argv[2]));
         QMetaObject::invokeMethod(ovk, "voiceText", Q_ARG(QString, "buy milk and bread."), Q_ARG(bool, true));
         check(field->property("text").toString() == "buy milk and bread.", "final words are committed to the field");
@@ -48,6 +54,8 @@ int main(int argc, char** argv) {
         QTest::mouseClick(w, Qt::LeftButton, {}, at.toPoint());
         check(!ovk->property("voiceOn").toBool(), "pressed again, it is off");
         check(asks.count() == 2 && !asks.at(1).at(0).toBool(), "and the application is told to stop");
+        QTest::qWait(50);
+        check(heard && !heard->isVisible(), "off, the space bar no longer shows what is heard");
 
         // Off, words that still come are not the field's.
         QMetaObject::invokeMethod(ovk, "voiceText", Q_ARG(QString, " late"), Q_ARG(bool, true));
